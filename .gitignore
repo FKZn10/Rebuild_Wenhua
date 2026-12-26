@@ -1,0 +1,26 @@
+# Maven / Java build artifacts
+/target/
+
+# Frontend dependencies & build outputs
+node_modules/
+/web/dist/
+dist/
+.pnpm-store/
+
+# Local secrets (keep web/.env and web/.env.test as non-secret Vite configs)
+/.env
+/.env.local
+/.env.*.local
+*.local
+
+# IDE & OS files
+/.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+~$*

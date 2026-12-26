@@ -1,0 +1,32 @@
+fundguard:
+  redis:
+    enabled: true
+  mq:
+    enabled: true
+
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:Guard_Cache_7x!}
+      timeout: 2s
+      connect-timeout: 2s
+      repositories:
+        enabled: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:fundguard}
+    password: ${RABBITMQ_PASSWORD:Guard_Queue_3x!}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        default-requeue-rejected: false
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:contract_fund_guard}?characterEncoding=UTF-8&connectionTimeZone=Asia/Shanghai&sslMode=${MYSQL_SSL_MODE:PREFERRED}
+    username: ${MYSQL_USER:fundguard}
+    password: ${MYSQL_PASSWORD:Guard_Local_8x!}

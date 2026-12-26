@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: contract-fund-guard
+  profiles:
+    default: local
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    # 防止同事务内 SELECT ... FOR UPDATE 或混合更新命中过期的 MyBatis 一级缓存。
+    local-cache-scope: statement
+  global-config:
+    db-config:
+      # 仅项目、合作方和合同有 deleted 列。流水和审批轨迹应保留完整历史。
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+fundguard:
+  outbox:
+    poll-enabled: true
+    poll-interval-ms: 5000
+    max-retries: 3
+  auth:
+    enforce: true
+    secret: ${FUNDGUARD_AUTH_SECRET:}
+  workflow:
+    enforce: true
+  openapi:
+    title: 合同付款与资金管控系统
+    description: 项目与往来单位、合同签约、变更签证、付款审批与拨付、资金流水与实时对账。
