@@ -1,0 +1,233 @@
+@import './reset.css';
+@import './nprogress.css';
+@import './transition.css';
+
+html,
+body,
+#app {
+  height: 100%;
+  text-autospace: normal;
+}
+
+html {
+  overflow-x: hidden;
+  color: rgb(var(--base-text-color));
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== 统一企业级表格与卡片呼吸感 ========== */
+.n-card {
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.n-data-table .n-data-table-th {
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  padding: 10px 14px !important;
+}
+
+/* 将表头原有内边距移到拖拽区，让整格都能接收拖放。 */
+.n-data-table .n-data-table-th:has(.fg-column-title) {
+  padding: 0 !important;
+}
+
+.n-data-table-th__title :is(.n-ellipsis, .n-data-table-th__ellipsis):has(.fg-column-title) {
+  width: 100%;
+}
+
+.fg-column-title {
+  display: block;
+  padding: 10px 14px;
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
+}
+
+.fg-column-title.is-dragging {
+  cursor: grabbing;
+  opacity: 0.45;
+}
+
+.fg-column-title.drop-before,
+.fg-column-title.drop-after {
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.fg-column-title.drop-before {
+  box-shadow: inset 2px 0 #2563eb;
+}
+
+.fg-column-title.drop-after {
+  box-shadow: inset -2px 0 #2563eb;
+}
+
+.n-data-table .n-data-table-td {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  padding: 10px 14px !important;
+}
+
+.n-menu .n-menu-item-content {
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+}
+
+/* ========== 全局表单紧凑化样式 ========== */
+
+/*
+ * NFormItem 由 grid 布局构成：label | blank(输入区) | feedback(校验提示区)
+ *
+ * 1. feedback 区域：默认 --n-feedback-height: 24px 始终占位（即使无错误），
+ *    将其降为 0，有错误提示时由内容自然撑开，消除冗余上下间距。
+ *
+ * 2. label 与输入框的水平间距：左对齐模式下 NaiveUI 默认 label 右 padding 为 12px
+ *    (labelPaddingHorizontal: "0 12px 0 0")，以下将其缩减为 4px。
+ */
+
+/*
+ * ⚠️ 关键：NaiveUI 把这些 CSS 变量作为 inline style 写到 .n-form-item 根元素上
+ * （见 FormItem.mjs 的 cssVarsRef computed），所以全局样式必须用 !important
+ * 才能压过 inline style 的优先级。
+ */
+.n-form-item {
+  /* 校验反馈区隐藏占位：默认 24px → 6px，既紧凑又保留上下呼吸感 */
+  --n-feedback-height: 6px !important;
+  /* 校验反馈区内边距：默认 4px 0 0 2px → 0 */
+  --n-feedback-padding: 0 !important;
+}
+
+/*
+ * 左对齐(label-placement="left")时 label-padding 由 JS 根据方向动态设为：
+ *   --n-label-padding: 0 12px 0 0   (默认，右 padding 12px)
+ *   --n-label-padding: 0 0 6px 2px  (top-placement 时)
+ * 这里用 !important 覆盖 CSS 变量，只把右 padding 从 12px 缩到 4px。
+ */
+.n-form-item-label {
+  --n-label-padding: 0 10px 0 0 !important;
+}
+
+/* ========== 原有特定间距类（保留兼容） ========== */
+
+/* 表单每个 FormItem 底部间距为 20px */
+.form-spacing-top-20 .n-form-item {
+  margin-bottom: 20px;
+}
+
+.form-spacing-top-0 .n-form-item {
+  margin-bottom: 0px;
+}
+
+/* ========== 全局：禁用态输入框文字颜色统一 ========== */
+
+/*
+ * 背景：NaiveUI 禁用态文字颜色取自主题变量 textColorDisabled（浅色主题默认 #C2C2C2），
+ *       偏浅、可辨识度低，需要统一调深。
+ *
+ * ⚠️ 与上面的 FormItem 同理：该变量由组件以 inline style 写在根元素上
+ *    （见 Input.mjs:924、_internal/selection/src/Selection.mjs:469 的 cssVarsRef），
+ *    全局样式必须用 !important 才能压过 inline style。
+ *
+ * 覆盖「变量」而不是 color 属性，可一次性统一：
+ *   - input / textarea 的文本色（.n-input--disabled .n-input__input-el / __textarea-el）
+ *   - 前后缀区、separator 的文本色
+ *   - Safari 下的 -webkit-text-fill-color（input.cssr 的 safariStyle 同样引用该变量）
+ * 未禁用时该变量不参与渲染，因此无副作用。
+ *
+ * 覆盖面：NInput / NInputNumber / NDatePicker / NTimePicker（均基于 NInput），
+ *         NSelect / NCascader / NTreeSelect（均基于内部 n-base-selection）。
+ *         项目内 JpmInput / JpmSelect 等为纯透传封装，无需单独处理。
+ */
+:root {
+  --jpm-text-color-disabled: #505050;
+}
+
+.n-input,
+.n-base-selection {
+  --n-text-color-disabled: var(--jpm-text-color-disabled) !important;
+}
+
+/* ========== 登录页表单间距定向调整 ========== */
+/* 登录页外层容器统一带 .login-container（style-1/2/3）或 .login-wrap（style-0）类，
+   全局非 scoped 规则保证命中，覆盖全局紧凑样式的 6px */
+.login-container .n-form-item,
+.login-wrap .n-form-item {
+  --n-feedback-height: 0 !important;
+  margin-bottom: 30px !important;
+}
+
+/* ========== 低代码设计器 · 属性面板图标收口 ========== */
+
+/*
+ * 背景：fc-designer 的属性面板（配置表单带 ._fd-config-form）给每个带 info 的配置项渲染
+ * 「说明气泡」触发器，图标名是 icon-info / icon-warning —— designer 只提供了图标字体字形
+ * （.fc-icon.icon-*），并未把它注册成组件。真正的修法见
+ * registerDesignerInfoIcons.ts（全局把 icon-info / icon-warning 注册成字体图标组件）。
+ *
+ * 这里只是尺寸兜底：万一图标容器拿不到 1em 约束（例如换成 svg 或别的包装层），
+ * 也不会在 210px 的窄面板里铺成占满整行的大图标。
+ *
+ * 注意：**只碰图标本身**（字形 / svg / 图标容器），不要给 label 或 __text 加 display:flex，
+ * 也不要用「除标题外全部锁尺寸」这类兜底：属性面板 label 是 element-plus 布局
+ * （float + label-width），改成 flex 会让标题宽度塌陷、换行错位。
+ */
+._fd-config-form .n-form-item-label,
+._fd-config-form .fel-form-item__label,
+._fd-config-form ._fd-ci-label {
+  --jpm-fc-label-icon-size: 14px;
+}
+
+._fd-config-form .n-form-item-label .fc-icon,
+._fd-config-form .fel-form-item__label .fc-icon,
+._fd-config-form .n-form-item-label i[class^='icon-'],
+._fd-config-form .n-form-item-label i[class*=' icon-'],
+._fd-config-form .fel-form-item__label i[class^='icon-'],
+._fd-config-form .fel-form-item__label i[class*=' icon-'],
+._fd-config-form .n-form-item-label .n-icon,
+._fd-config-form .fel-form-item__label .n-icon,
+._fd-config-form .fel-form-item__label .fel-icon,
+._fd-config-form .fel-form-item__label .el-icon,
+._fd-config-form .n-form-item-label svg,
+._fd-config-form .fel-form-item__label svg {
+  flex: 0 0 auto;
+  width: var(--jpm-fc-label-icon-size) !important;
+  height: var(--jpm-fc-label-icon-size) !important;
+  font-size: var(--jpm-fc-label-icon-size) !important;
+  line-height: 1 !important;
+}
+
+/* 未注册时 icon-info / icon-warning 会退化成自定义元素；现在已注册，这行只是兜底 */
+._fd-config-form .n-form-item-label icon-info,
+._fd-config-form .n-form-item-label icon-warning,
+._fd-config-form .fel-form-item__label icon-info,
+._fd-config-form .fel-form-item__label icon-warning {
+  display: none !important;
+}
+
+/*
+ * 图标必须和标题同行。
+ * 气泡触发器在不同 flavour 下可能是 `i` / `span` / `div` 包装层（有的默认 display:block），
+ * 一旦是块级就会把标题顶到下一行。这里只把「非标题节点」拉回行内：
+ * 用 :not(:has(.fc-form-title)) 保证不会误伤标题自己的容器。
+ */
+._fd-config-form .fel-form-item__label > *:not(.fc-form-title):not(.fel-form-item__required):not(:has(.fc-form-title)),
+._fd-config-form .n-form-item-label__text > *:not(.fc-form-title):not(:has(.fc-form-title)) {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: var(--jpm-fc-label-icon-size) !important;
+  height: var(--jpm-fc-label-icon-size) !important;
+  max-width: var(--jpm-fc-label-icon-size);
+  max-height: var(--jpm-fc-label-icon-size);
+  overflow: hidden;
+  font-size: var(--jpm-fc-label-icon-size) !important;
+  line-height: 1 !important;
+  vertical-align: -2px;
+}
+
+/* 标题永不换行：即使图标尺寸异常，也只会把标题挤窄，不会掉到第二行 */
+._fd-config-form .fel-form-item__label,
+._fd-config-form .n-form-item-label__text {
+  white-space: nowrap;
+}
