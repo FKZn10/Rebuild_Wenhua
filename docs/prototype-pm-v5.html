@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JPM5.0 合同付款与资金管控平台（高保真静态原型）</title>
+<style>
+  :root {
+    --primary: #646cff;
+    --primary-soft: rgba(100, 108, 255, 0.1);
+    --primary-hover: #535bf2;
+    --bg-layout: #f7fafc;
+    --bg-container: #ffffff;
+    --text-base: #1f1f1f;
+    --text-sub: #6b7280;
+    --border: #e5e7eb;
+    --success: #52c41a;
+    --warning: #faad14;
+    --error: #f5222d;
+    --info: #2080f0;
+    --radius: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg-layout);
+    color: var(--text-base);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 760px;
+  }
+  /* ===== GlobalHeader (完全对齐 pm_web_v5 56px 顶栏) ===== */
+  .global-header {
+    height: 56px;
+    background: var(--bg-container);
+    box-shadow: 0 1px 2px rgba(0, 21, 41, 0.08);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    gap: 10px;
+  }
+  .logo-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 214px;
+    text-decoration: none;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .logo-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #646cff, #4f46e5);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+  .project-swap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background: #f5f7ff;
+    border: 1px solid #e0e4ff;
+    color: #374151;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .project-swap select {
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    color: #1f2937;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+  }
+  .header-spacer { flex: 1; }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .pill-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: #c7cbff; }
+  .badge-btn { position: relative; }
+  .badge-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--error);
+    color: #fff;
+    font-size: 10px;
+    min-width: 16px;
+    height: 16px;
+    line-height: 16px;
+    text-align: center;
+    border-radius: 999px;
+    padding: 0 4px;
+    font-weight: 600;
+  }
+  .role-select {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    font-size: 12px;
+    color: #1f2937;
+    cursor: pointer;
+  }
+
+  /* ===== 主体区域：左菜单 + 右内容 ===== */
+  .body-row {
+    display: flex;
+    flex: 1;
+    min-height: 680px;
+  }
+  .global-sider {
+    width: 220px;
+    background: var(--bg-container);
+    box-shadow: 2px 0 8px 0 rgba(29, 35, 41, 0.05);
+    padding: 10px 8px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .menu-group-label {
+    font-size: 11px;
+    color: #9ca3af;
+    padding: 10px 12px 4px;
+    font-weight: 600;
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius);
+    color: #374151;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .menu-item:hover { background: #f3f4f6; }
+  .menu-item.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .menu-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.7;
+  }
+
+  /* ===== 右侧：Chrome 标签栏 + 内容区 + 页脚 ===== */
+  .main-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .global-tab {
+    height: 40px;
+    background: var(--bg-container);
+    box-shadow: 0 1px 2px rgba(0, 21, 41, 0.08);
+    display: flex;
+    align-items: flex-end;
+    padding: 0 12px;
+    gap: 4px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .chrome-tab {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px 8px 0 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #4b5563;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-bottom: none;
+    transition: all 0.15s;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .chrome-tab:hover { background: #f3f4f6; }
+  .chrome-tab.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .content-area {
+    flex: 1;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .global-footer {
+    height: 40px;
+    background: var(--bg-container);
+    border-top: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    font-size: 12px;
+  }
+
+  /* ===== JpmCard / 按钮 / 表单 / 表格（完全对齐 pm_web_v5） ===== */
+  .jpm-card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    padding: 14px 16px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: #1f2937; }
+  .card-more { font-size: 12px; color: #6b7280; cursor: pointer; }
+  .card-more:hover { color: var(--primary); }
+
+  .btn {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: #374151;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+  .btn-success { background: #16a34a; border-color: #16a34a; color: #fff; }
+  .btn-danger { background: #fff1f0; border-color: #ffa39e; color: #cf1322; }
+  .btn-sm { height: 24px; padding: 0 8px; font-size: 11px; }
+
+  .tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag-success { background: #f0fdf4; color: #15803d; }
+  .tag-warning { background: #fffbeb; color: #b45309; }
+  .tag-info { background: #eff6ff; color: #1d4ed8; }
+  .tag-error { background: #fef2f2; color: #b91c1c; }
+  .tag-default { background: #f3f4f6; color: #4b5563; }
+
+  /* ===== 首页工作台 3 列网格（严格对齐 pm_web_v5 home/index.vue） ===== */
+  .workbench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(300px, 1fr);
+    gap: 14px;
+  }
+  .stack-col {
+    grid-column: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .progress-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .notice-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 6px;
+    border-bottom: 1px solid #f5f5f5;
+    cursor: pointer;
+  }
+  .notice-row:last-child { border-bottom: none; }
+  .notice-row.top { background: linear-gradient(90deg, #fef8f8 0%, transparent 100%); border-radius: 4px; }
+  .notice-title {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12.5px;
+    color: #333;
+  }
+  .top-tag {
+    font-size: 10px;
+    font-weight: 600;
+    color: #d4380d;
+    background: #fff1f0;
+    border: 1px solid #ffa39e;
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+  .notice-date { font-size: 11px; color: #999; width: 38px; text-align: right; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi-box {
+    background: #f8fafc;
+    border: 1px solid #eef2f6;
+    border-radius: 8px;
+    padding: 12px 10px;
+  }
+  .kpi-label { font-size: 11.5px; color: #6b7280; display: block; margin-bottom: 4px; }
+  .kpi-val { font-size: 18px; font-weight: 700; }
+  .kpi-val small { font-size: 11px; font-weight: 400; color: #6b7280; }
+  .reconcile-banner {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .quick-grid {
+    display: flex;
+    justify-content: space-around;
+    padding: 4px 0;
+  }
+  .quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .quick-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .quick-name { font-size: 12px; color: #333; font-weight: 500; }
+
+  .project-item {
+    padding: 10px 12px;
+    background: #fafafa;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .project-item:last-child { margin-bottom: 0; }
+  .proj-top { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12.5px; font-weight: 600; }
+  .proj-bar-row { display: flex; align-items: center; gap: 8px; }
+  .status-pill { font-size: 11px; color: #409eff; background: #ecf5ff; padding: 1px 6px; border-radius: 3px; }
+  .bar-track { flex: 1; height: 6px; background: #e8e8e8; border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #2674fc; border-radius: 3px; }
+
+  /* ===== 筛选条与数据表格 ===== */
+  .filter-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .filter-field { display: flex; align-items: center; gap: 6px; }
+  .filter-field label { font-size: 12px; color: #4b5563; white-space: nowrap; }
+  .filter-field input, .filter-field select {
+    flex: 1;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 12px;
+    outline: none;
+  }
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    border: 1px solid #edf0f5;
+    padding: 8px 10px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  th {
+    background: #f7f8fa;
+    color: #4b5563;
+    font-weight: 600;
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.center, th.center { text-align: center; }
+  tbody tr:hover { background: #f9fafb; }
+  tr.selected-row { background: #eef0ff !important; }
+
+  .tabs-line {
+    display: flex;
+    gap: 16px;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 10px;
+  }
+  .tabs-line button {
+    border: none;
+    background: none;
+    padding: 6px 2px;
+    font-size: 12.5px;
+    color: #6b7280;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
+  }
+  .tabs-line button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+  /* ===== 简易 SVG 柱状图 + 漏斗 ===== */
+  .bar-chart { display: flex; align-items: flex-end; justify-content: space-around; height: 170px; padding: 18px 10px 6px; border-bottom: 1px solid #e5e7eb; }
+  .bar-group { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .bars-pair { display: flex; align-items: flex-end; gap: 6px; height: 128px; }
+  .bar-col { width: 24px; border-radius: 4px 4px 0 0; position: relative; transition: height 0.3s; }
+  .bar-col span { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; color: #4b5563; white-space: nowrap; }
+  .chart-legend { display: flex; gap: 14px; justify-content: flex-end; font-size: 11.5px; color: #4b5563; margin-bottom: 4px; }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+  .funnel-box { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .funnel-row { display: flex; align-items: center; gap: 8px; }
+  .funnel-bar { height: 22px; border-radius: 4px; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+
+  /* ===== Modal ===== */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-card {
+    background: #fff;
+    width: 520px;
+    max-width: 94%;
+    border-radius: 8px;
+    padding: 18px 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  }
+  .form-row { margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+  .form-row label { width: 92px; text-align: right; font-size: 12.5px; color: #374151; }
+  .form-row input, .form-row select { flex: 1; height: 32px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 12.5px; }
+  .toast {
+    position: fixed;
+    top: 68px;
+    right: 20px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    display: none;
+    z-index: 120;
+  }
+  .toast.show { display: block; }
+  .page-view { display: none; flex-direction: column; gap: 14px; }
+  .page-view.active { display: flex; }
+  @media (max-width: 1120px) {
+    .workbench-grid { grid-template-columns: 1fr; }
+    .stack-col { grid-column: auto; }
+    .filter-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 860px) {
+    .global-header { padding: 0 10px; gap: 6px; }
+    .logo-box { min-width: auto; font-size: 13px; white-space: nowrap; }
+    .logo-mark { width: 24px; height: 24px; font-size: 11px; }
+    .project-swap { padding: 0 6px; max-width: 145px; }
+    .project-swap select { max-width: 115px; overflow: hidden; text-overflow: ellipsis; }
+    .role-select { max-width: 110px; padding: 0 6px; }
+    .global-sider { width: 152px; padding: 8px 6px; }
+    .menu-item { height: 34px; padding: 0 8px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .content-area { padding: 12px; min-width: 0; overflow-x: hidden; }
+    .jpm-card { padding: 12px; min-width: 0; overflow: hidden; }
+    .quick-grid { flex-wrap: wrap; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- 顶部栏：严格对齐 pm_web_v5 GlobalHeader -->
+  <header class="global-header">
+    <a class="logo-box" href="javascript:void(0)" onclick="switchPage('home')">
+      <span class="logo-mark">JPM</span>
+      <span>JPM5.0合同资金管控平台</span>
+    </a>
+
+    <div class="project-swap">
+      <span>⇄</span>
+      <select id="projectFilter" onchange="renderAll()">
+        <option value="">全部工程项目（项目平台）</option>
+        <option value="1">XM-2026-001 · 市政道路改造工程</option>
+        <option value="2">XM-2026-002 · 智慧产业园二期</option>
+      </select>
+    </div>
+
+    <div class="header-spacer"></div>
+
+    <div class="header-actions">
+      <button class="pill-btn" onclick="switchPage('contract-total')">📊 资金汇总</button>
+      <button class="pill-btn badge-btn" onclick="switchPage('contract-pay')">
+        🔔 待办审批
+        <span class="badge-dot" id="pendingBadge">1</span>
+      </button>
+      <select class="role-select" id="roleSelect" onchange="onRoleChange()">
+        <option value="项目管理员">张建国（项目管理员）</option>
+        <option value="业务经办人">李明（业务经办人）</option>
+        <option value="财务复核人">王敏（财务复核人）</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="body-row">
+    <!-- 左侧菜单栏：完全对齐 pm_web_v5 top-hybrid-sidebar-main -->
+    <aside class="global-sider">
+      <div class="menu-item active" data-page="home" onclick="switchPage('home')">
+        <span class="menu-dot"></span>工作台首页
+      </div>
+      <div class="menu-group-label">资金支付管理</div>
+      <div class="menu-item" data-page="contract-total" onclick="switchPage('contract-total')">
+        <span class="menu-dot"></span>合同资金汇总（三表联动）
+      </div>
+      <div class="menu-item" data-page="contract-pay" onclick="switchPage('contract-pay')">
+        <span class="menu-dot"></span>合同支付台账
+      </div>
+      <div class="menu-group-label">合同管理</div>
+      <div class="menu-item" data-page="contract-list" onclick="switchPage('contract-list')">
+        <span class="menu-dot"></span>合同主表台账
+      </div>
+      <div class="menu-item" data-page="contract-change" onclick="switchPage('contract-change')">
+        <span class="menu-dot"></span>合同变更签证
+      </div>
+      <div class="menu-group-label">审计与对账</div>
+      <div class="menu-item" data-page="ledger" onclick="switchPage('ledger')">
+        <span class="menu-dot"></span>资金流水对账
+      </div>
+    </aside>
+
+    <!-- 右侧主容器：Chrome 标签栏 + 内容区 -->
+    <main class="main-col">
+      <div class="global-tab" id="tabBar">
+        <div class="chrome-tab active" data-page="home" onclick="switchPage('home')">工作台首页</div>
+        <div class="chrome-tab" data-page="contract-total" onclick="switchPage('contract-total')">合同资金汇总</div>
+        <div class="chrome-tab" data-page="contract-pay" onclick="switchPage('contract-pay')">合同支付台账</div>
+        <div class="chrome-tab" data-page="contract-list" onclick="switchPage('contract-list')">合同主表台账</div>
+        <div class="chrome-tab" data-page="contract-change" onclick="switchPage('contract-change')">合同变更签证</div>
+        <div class="chrome-tab" data-page="ledger" onclick="switchPage('ledger')">资金流水对账</div>
+      </div>
+
+      <div class="content-area">
+        <!-- ========== 页面1：工作台首页（对齐 pm_web_v5 views/commonModule/home） ========== -->
+        <section class="page-view active" id="page-home">
+          <div class="workbench-grid">
+            <!-- 通知公告 -->
+            <div class="jpm-card">
+              <div class="card-head">
+                <span class="card-title">通知公告</span>
+                <span class="card-more" onclick="switchPage('ledger')">查看台账 ›</span>
+              </div>
+              <div class="notice-row top">
+                <span class="notice-title">【资金管控红线】进度款累计（实付+冻结）不得突破合同上限比例</span>
+                <span class="top-tag">置顶</span><span class="notice-date">04-10</span>
+              </div>
+              <div class="notice-row top">
+                <span class="notice-title">【阶段一验收】8张表 + 12笔流水对账 H2/MySQL 14/14 全部通过</span>
+                <span class="top-tag">置顶</span><span class="notice-date">04-10</span>
+              </div>
+              <div class="notice-row">
+                <span class="notice-title">市政道路改造工程二期进度款 FK-2026-004 冻结 200万待审</span>
+                <span class="notice-date">04-10</span>
+              </div>
+              <div class="notice-row">
+                <span class="notice-title">智慧产业园二期监理合同 HT-2026-003 仍为草稿待签约生效</span>
+                <span class="notice-date">04-08</span>
+              </div>
+              <div class="notice-row">
+                <span class="notice-title">关于执行工程进度款发票去重与幂等键校验的通知</span>
+                <span class="notice-date">04-05</span>
+              </div>
+            </div>
+
+            <!-- 我的待办 -->
+            <div class="jpm-card">
+              <div class="card-head">
+                <span class="card-title">我的待办</span>
+                <span class="card-more" onclick="switchPage('contract-pay')">查看全部 ›</span>
+              </div>
+              <div class="tabs-line" id="homeTodoTabs">
+                <button class="active" onclick="setTodoFilter('PENDING', this)">待我审批</button>
+                <button onclick="setTodoFilter('APPROVED', this)">待财务拨付</button>
+                <button onclick="setTodoFilter('PAID', this)">已支付</button>
+                <button onclick="setTodoFilter('ALL', this)">全部单据</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>单据编号 / 事项</th>
+                      <th class="num">申请金额(元)</th>
+                      <th class="center">发起人</th>
+                      <th class="center">状态</th>
+                    </tr>
+                  </thead>
+                  <tbody id="homeTodoBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 资金管控概览 -->
+            <div class="jpm-card">
+              <div class="card-head">
+                <span class="card-title">资金管控概览</span>
+                <span class="tag tag-success">账本逐笔对平</span>
+              </div>
+              <div class="kpi-grid">
+                <div class="kpi-box">
+                  <span class="kpi-label">项目总概算</span>
+                  <span class="kpi-val" id="kpiBudget">8,000.00 <small>万</small></span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-label">有效签约总额</span>
+                  <span class="kpi-val" style="color:var(--primary)" id="kpiContracted">1,650.00 <small>万</small></span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-label">累计已实付</span>
+                  <span class="kpi-val" style="color:#16a34a" id="kpiPaid">500.00 <small>万</small></span>
+                </div>
+                <div class="kpi-box">
+                  <span class="kpi-label">审批在途冻结</span>
+                  <span class="kpi-val" style="color:#d97706" id="kpiFrozen">200.00 <small>万</small></span>
+                </div>
+              </div>
+              <div class="reconcile-banner" id="kpiBanner">
+                ✓ 可用余额 <strong>950.00 万元</strong> · 逐笔流水 12 笔校验完全一致
+              </div>
+            </div>
+
+            <!-- 左下两列：常用功能 + 合同资金对比图 -->
+            <div class="stack-col">
+              <div class="jpm-card">
+                <div class="card-head">
+                  <span class="card-title">常用功能</span>
+                  <span style="font-size:12px;color:#9ca3af">对齐 JPM5.0 快捷入口</span>
+                </div>
+                <div class="quick-grid">
+                  <div class="quick-item" onclick="switchPage('contract-total')">
+                    <div class="quick-icon" style="background:#E5F3FD;color:#008fff">汇</div>
+                    <span class="quick-name">合同资金汇总</span>
+                  </div>
+                  <div class="quick-item" onclick="switchPage('contract-pay')">
+                    <div class="quick-icon" style="background:#EEF0FF;color:#646cff">付</div>
+                    <span class="quick-name">合同支付台账</span>
+                  </div>
+                  <div class="quick-item" onclick="switchPage('contract-list')">
+                    <div class="quick-icon" style="background:#E6F9F3;color:#10b981">合</div>
+                    <span class="quick-name">合同主表管理</span>
+                  </div>
+                  <div class="quick-item" onclick="switchPage('contract-change')">
+                    <div class="quick-icon" style="background:#FEF5E6;color:#f59e0b">变</div>
+                    <span class="quick-name">合同变更签证</span>
+                  </div>
+                  <div class="quick-item" onclick="switchPage('ledger')">
+                    <div class="quick-icon" style="background:#FDECEC;color:#ef4444">账</div>
+                    <span class="quick-name">资金流水对账</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="jpm-card">
+                <div class="card-head">
+                  <span class="card-title">合同金额与支付执行对比（万元）</span>
+                  <span class="card-more" onclick="switchPage('contract-total')">进入三表联动 ›</span>
+                </div>
+                <div class="chart-legend">
+                  <span><i class="legend-dot" style="background:#646cff"></i>合同现价</span>
+                  <span><i class="legend-dot" style="background:#52c41a"></i>已实付</span>
+                  <span><i class="legend-dot" style="background:#faad14"></i>在途冻结</span>
+                </div>
+                <div class="bar-chart" id="homeBarChart"></div>
+              </div>
+            </div>
+
+            <!-- 右下一列：项目进度 + 预警动态 -->
+            <div class="progress-col">
+              <div class="jpm-card">
+                <div class="card-head">
+                  <span class="card-title">项目进度</span>
+                  <span class="card-more" onclick="switchPage('contract-total')">查看全部 ›</span>
+                </div>
+                <div id="homeProjectProgress"></div>
+              </div>
+
+              <div class="jpm-card">
+                <div class="card-head">
+                  <span class="card-title">预警动态</span>
+                </div>
+                <div class="funnel-box" id="homeFunnel"></div>
+                <div id="homeAlerts" style="border-top:1px solid #f0f0f0;padding-top:8px;font-size:12px;color:#374151;display:flex;flex-direction:column;gap:6px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 页面2：合同资金汇总（三表联动，对齐 pm_web_v5 ContractTotal） ========== -->
+        <section class="page-view" id="page-contract-total">
+          <div class="jpm-card">
+            <div class="card-head">
+              <span class="card-title">表 1：项目资金统计（点击「合同明细」联动表 2）</span>
+              <span style="font-size:12px;color:#6b7280">单位：万元</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th rowspan="2" class="center">序号</th>
+                    <th rowspan="2">项目编号</th>
+                    <th rowspan="2">项目名称</th>
+                    <th rowspan="2" class="center">负责人</th>
+                    <th colspan="4" class="center">资金规模与执行（万元）</th>
+                    <th rowspan="2" class="center">操作</th>
+                  </tr>
+                  <tr>
+                    <th class="num">总概算</th>
+                    <th class="num">已签合同</th>
+                    <th class="num">累计已付</th>
+                    <th class="num">在途冻结</th>
+                  </tr>
+                </thead>
+                <tbody id="t1Body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="jpm-card">
+            <div class="card-head">
+              <span class="card-title" id="t2Title">表 2：项目合同信息表</span>
+              <button class="btn btn-sm" onclick="selectedDrillProject=null;renderDrillTables()">查看全部项目合同</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>合同编号</th>
+                    <th>合同名称</th>
+                    <th>对方单位</th>
+                    <th class="num">合同现价(元)</th>
+                    <th class="num">已付金额(元)</th>
+                    <th class="num">冻结金额(元)</th>
+                    <th class="center">支付上限</th>
+                    <th class="center">状态</th>
+                    <th class="center">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="t2Body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="jpm-card">
+            <div class="card-head">
+              <span class="card-title" id="t3Title">表 3：支付明细表</span>
+              <button class="btn btn-sm" onclick="selectedDrillContract=null;renderDrillTables()">查看全部支付明细</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>付款单号</th>
+                    <th>付款内容</th>
+                    <th class="center">款项性质</th>
+                    <th class="num">申请金额(元)</th>
+                    <th>发票号</th>
+                    <th>凭证号</th>
+                    <th class="center">流程状态</th>
+                  </tr>
+                </thead>
+                <tbody id="t3Body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 页面3：合同支付台账（对齐 pm_web_v5 contractPay） ========== -->
+        <section class="page-view" id="page-contract-pay">
+          <div class="jpm-card">
+            <div class="filter-bar">
+              <div class="filter-field"><label>合同编号：</label><input id="payFilterCon" placeholder="如 HT-2026-001" oninput="renderPayTable()" /></div>
+              <div class="filter-field"><label>发票号：</label><input id="payFilterInv" placeholder="如 FP-2026-003" oninput="renderPayTable()" /></div>
+              <div class="filter-field">
+                <label>流程状态：</label>
+                <select id="payFilterStatus" onchange="renderPayTable()">
+                  <option value="">全部状态</option>
+                  <option value="PENDING">审批中</option>
+                  <option value="APPROVED">待拨付</option>
+                  <option value="PAID">已支付</option>
+                  <option value="REJECTED">已驳回</option>
+                </select>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button class="btn" onclick="document.getElementById('payFilterCon').value='';document.getElementById('payFilterInv').value='';document.getElementById('payFilterStatus').value='';renderPayTable()">重置</button>
+                <button class="btn btn-primary" onclick="openPayModal()">+ 新增付款申请</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>付款单号</th>
+                    <th>合同编号</th>
+                    <th>付款事由</th>
+                    <th>收款单位</th>
+                    <th class="num">申请金额(元)</th>
+                    <th>发票号</th>
+                    <th>凭证号</th>
+                    <th class="center">状态</th>
+                    <th class="center">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="payTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 页面4：合同主表台账 ========== -->
+        <section class="page-view" id="page-contract-list">
+          <div class="jpm-card">
+            <div class="card-head">
+              <span class="card-title">合同主表台账（支持草稿签约生效、实时红线占用计算）</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>合同编号</th>
+                    <th>合同名称</th>
+                    <th>所属项目</th>
+                    <th>对方单位</th>
+                    <th class="num">原价(元)</th>
+                    <th class="num">变更(元)</th>
+                    <th class="num">现价(元)</th>
+                    <th class="num">已付 / 冻结(元)</th>
+                    <th class="center">上限比例</th>
+                    <th class="center">状态</th>
+                    <th class="center">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="contractTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 页面5：合同变更签证 ========== -->
+        <section class="page-view" id="page-contract-change">
+          <div class="jpm-card">
+            <div class="card-head">
+              <span class="card-title">合同变更签证（含核减防下穿校验：afterAmount &ge; paid + frozen）</span>
+              <button class="btn btn-primary" onclick="openChangeModal()">+ 新增变更签证</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>变更单号</th>
+                    <th>合同编号</th>
+                    <th>合同名称</th>
+                    <th class="center">变更类型</th>
+                    <th class="num">变更前(元)</th>
+                    <th class="num">本次增减(元)</th>
+                    <th class="num">变更后(元)</th>
+                    <th>变更依据</th>
+                    <th class="center">状态</th>
+                  </tr>
+                </thead>
+                <tbody id="changeTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 页面6：资金流水对账 ========== -->
+        <section class="page-view" id="page-ledger">
+          <div class="jpm-card">
+            <div class="card-head">
+              <span class="card-title">资金流水与逐笔对账台账（只追加，每笔留存冻结/实付/可用前后快照）</span>
+              <span class="tag tag-success" id="ledgerCountTag">共 12 笔</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>流水编号</th>
+                    <th>合同编号</th>
+                    <th>业务单号</th>
+                    <th class="center">动作</th>
+                    <th class="num">发生额(元)</th>
+                    <th class="num">冻结前 → 冻结后</th>
+                    <th class="num">实付前 → 实付后</th>
+                    <th class="num">可用前 → 可用后</th>
+                    <th>经办人</th>
+                    <th>说明</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="global-footer">Copyright MIT © 2026 JPMsoft · 合同付款与资金管控平台（复用 pm_web_v5 SoybeanAdmin v2.2.0 壳）</footer>
+    </main>
+  </div>
+</div>
+
+<!-- 新增付款弹窗 -->
+<div class="modal-mask" id="payModal">
+  <div class="modal-card">
+    <div class="card-head">
+      <span class="card-title">新增合同付款申请（含支付上限 &amp; 发票去重拦截）</span>
+      <button class="btn btn-sm" onclick="closeModal('payModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label>关联合同：</label>
+      <select id="payFormContract" onchange="updatePayHint()"></select>
+    </div>
+    <div id="payFormHint" style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;padding:8px 10px;font-size:12px;margin-bottom:12px;color:#374151;"></div>
+    <div class="form-row">
+      <label>申请金额(元)：</label>
+      <input id="payFormAmount" type="number" value="1000000" />
+    </div>
+    <div class="form-row">
+      <label>发票编号：</label>
+      <input id="payFormInvoice" value="FP-2026-004" placeholder="填 FP-2026-001 可测发票去重拦截" />
+    </div>
+    <div class="form-row">
+      <label>付款事由：</label>
+      <input id="payFormTitle" value="第三期工程计量进度款" />
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button class="btn" onclick="closeModal('payModal')">取消</button>
+      <button class="btn btn-primary" onclick="submitPayment()">提交审批并冻结额度</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新增变更弹窗 -->
+<div class="modal-mask" id="changeModal">
+  <div class="modal-card">
+    <div class="card-head">
+      <span class="card-title">新增合同变更签证（含核减防下穿校验）</span>
+      <button class="btn btn-sm" onclick="closeModal('changeModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label>关联合同：</label>
+      <select id="changeFormContract"></select>
+    </div>
+    <div class="form-row">
+      <label>变更类型：</label>
+      <select id="changeFormType">
+        <option value="VISA">现场签证（增补）</option>
+        <option value="DEDUCT">核减变更（扣减，测防下穿）</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>变更金额(元)：</label>
+      <input id="changeFormAmount" type="number" value="500000" />
+    </div>
+    <div class="form-row">
+      <label>变更依据：</label>
+      <input id="changeFormReason" value="现场工程量复测调整" />
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button class="btn" onclick="closeModal('changeModal')">取消</button>
+      <button class="btn btn-primary" onclick="submitChange()">确认生效并写流水</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state = {
+  projects: [
+    { id: 1, code: 'XM-2026-001', name: '市政道路改造工程', budget: 50000000, contracted: 16500000, paid: 5000000, manager: '周明' },
+    { id: 2, code: 'XM-2026-002', name: '智慧产业园二期', budget: 30000000, contracted: 0, paid: 0, manager: '许宁' }
+  ],
+  counterparties: {
+    1: '桂乡市政建设有限公司',
+    2: '淦河钢材供应有限公司',
+    3: '竹海工程监理有限公司'
+  },
+  contracts: [
+    { id: 1, no: 'HT-2026-001', name: '道路及排水施工总承包合同', projectId: 1, partyId: 1, original: 10000000, change: 1500000, current: 11500000, frozen: 2000000, paid: 4000000, maxRatio: 85, status: 'ACTIVE' },
+    { id: 2, no: 'HT-2026-002', name: '道路工程钢材采购合同', projectId: 1, partyId: 2, original: 5000000, change: 0, current: 5000000, frozen: 0, paid: 1000000, maxRatio: 90, status: 'ACTIVE' },
+    { id: 3, no: 'HT-2026-003', name: '产业园二期工程监理合同', projectId: 2, partyId: 3, original: 3000000, change: 0, current: 3000000, frozen: 0, paid: 0, maxRatio: 100, status: 'DRAFT' }
+  ],
+  changes: [
+    { id: 1, no: 'BG-2026-001', contractId: 1, contractNo: 'HT-2026-001', contractName: '道路及排水施工总承包合同', type: 'VISA', before: 10000000, delta: 1500000, after: 11500000, reason: '现场复测后增设雨水箱涵及配套检查井', status: 'APPROVED' }
+  ],
+  payments: [
+    { id: 1, no: 'FK-2026-001', contractId: 1, contractNo: 'HT-2026-001', projectId: 1, party: '桂乡市政建设有限公司', stage: '进度款', amount: 4000000, invoice: 'FP-2026-001', voucher: 'PZ-202603-001', title: '首期路基及排水工程进度款', applicant: '林青', status: 'PAID' },
+    { id: 2, no: 'FK-2026-002', contractId: 1, contractNo: 'HT-2026-001', projectId: 1, party: '桂乡市政建设有限公司', stage: '进度款', amount: 1000000, invoice: '', voucher: '', title: '箱涵分项计量申请', applicant: '林青', status: 'REJECTED' },
+    { id: 3, no: 'FK-2026-003', contractId: 2, contractNo: 'HT-2026-002', projectId: 1, party: '淦河钢材供应有限公司', stage: '进度款', amount: 1000000, invoice: 'FP-2026-002', voucher: 'PZ-202604-001', title: '首批钢材到货验收款', applicant: '林青', status: 'PAID' },
+    { id: 4, no: 'FK-2026-004', contractId: 1, contractNo: 'HT-2026-001', projectId: 1, party: '桂乡市政建设有限公司', stage: '进度款', amount: 2000000, invoice: 'FP-2026-003', voucher: '', title: '第二期进度款，含已补齐签章的箱涵工程', applicant: '林青', status: 'PENDING' }
+  ],
+  ledgers: [
+    { no: 'LS-2026-001', conNo: 'HT-2026-001', bizNo: 'HT-2026-001', type: 'CONTRACT_SIGN', delta: 10000000, bf: 0, af: 0, bp: 0, ap: 0, ba: 0, aa: 10000000, op: '林青', remark: '施工合同签约' },
+    { no: 'LS-2026-002', conNo: 'HT-2026-002', bizNo: 'HT-2026-002', type: 'CONTRACT_SIGN', delta: 5000000, bf: 0, af: 0, bp: 0, ap: 0, ba: 0, aa: 5000000, op: '林青', remark: '钢材采购合同签约' },
+    { no: 'LS-2026-003', conNo: 'HT-2026-001', bizNo: 'BG-2026-001', type: 'CHANGE_APPROVE', delta: 1500000, bf: 0, af: 0, bp: 0, ap: 0, ba: 10000000, aa: 11500000, op: '周明', remark: '箱涵签证生效' },
+    { no: 'LS-2026-004', conNo: 'HT-2026-001', bizNo: 'FK-2026-001', type: 'PAY_FREEZE', delta: 4000000, bf: 0, af: 4000000, bp: 0, ap: 0, ba: 11500000, aa: 7500000, op: '林青', remark: '首期申请占用余额' },
+    { no: 'LS-2026-005', conNo: 'HT-2026-001', bizNo: 'FK-2026-001', type: 'PAY_APPROVE', delta: 0, bf: 4000000, af: 4000000, bp: 0, ap: 0, ba: 7500000, aa: 7500000, op: '周明', remark: '审批通过，继续冻结' },
+    { no: 'LS-2026-006', conNo: 'HT-2026-001', bizNo: 'FK-2026-001', type: 'PAY_SETTLE', delta: 4000000, bf: 4000000, af: 0, bp: 0, ap: 4000000, ba: 7500000, aa: 7500000, op: '唐静', remark: '首期冻结转实付' },
+    { no: 'LS-2026-007', conNo: 'HT-2026-001', bizNo: 'FK-2026-002', type: 'PAY_FREEZE', delta: 1000000, bf: 0, af: 1000000, bp: 4000000, ap: 4000000, ba: 7500000, aa: 6500000, op: '林青', remark: '箱涵计量申请冻结' },
+    { no: 'LS-2026-008', conNo: 'HT-2026-001', bizNo: 'FK-2026-002', type: 'PAY_UNFREEZE', delta: 1000000, bf: 1000000, af: 0, bp: 4000000, ap: 4000000, ba: 6500000, aa: 7500000, op: '周明', remark: '驳回后释放余额' },
+    { no: 'LS-2026-009', conNo: 'HT-2026-002', bizNo: 'FK-2026-003', type: 'PAY_FREEZE', delta: 1000000, bf: 0, af: 1000000, bp: 0, ap: 0, ba: 5000000, aa: 4000000, op: '林青', remark: '首批钢材申请冻结' },
+    { no: 'LS-2026-010', conNo: 'HT-2026-002', bizNo: 'FK-2026-003', type: 'PAY_APPROVE', delta: 0, bf: 1000000, af: 1000000, bp: 0, ap: 0, ba: 4000000, aa: 4000000, op: '周明', remark: '审批通过，继续冻结' },
+    { no: 'LS-2026-011', conNo: 'HT-2026-002', bizNo: 'FK-2026-003', type: 'PAY_SETTLE', delta: 1000000, bf: 1000000, af: 0, bp: 0, ap: 1000000, ba: 4000000, aa: 4000000, op: '唐静', remark: '到货款冻结转实付' },
+    { no: 'LS-2026-012', conNo: 'HT-2026-001', bizNo: 'FK-2026-004', type: 'PAY_FREEZE', delta: 2000000, bf: 0, af: 2000000, bp: 4000000, ap: 4000000, ba: 7500000, aa: 5500000, op: '林青', remark: '第二期申请占用余额' }
+  ]
+};
+
+let homeTodoFilter = 'PENDING';
+let selectedDrillProject = 1;
+let selectedDrillContract = 1;
+
+const fmtYuan = n => Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtWan = n => (Number(n || 0) / 10000).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function showToast(msg, color = '#16a34a') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = color;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function onRoleChange() {
+  showToast('已切换角色：' + document.getElementById('roleSelect').value, '#646cff');
+}
+
+function statusBadge(s) {
+  const map = {
+    PENDING: ['审批中', 'tag-warning'],
+    APPROVED: ['待拨付', 'tag-info'],
+    PAID: ['已支付', 'tag-success'],
+    REJECTED: ['已驳回', 'tag-error'],
+    ACTIVE: ['执行中', 'tag-success'],
+    DRAFT: ['草稿', 'tag-warning']
+  };
+  const [text, cls] = map[s] || [s, 'tag-default'];
+  return `<span class="tag ${cls}">${text}</span>`;
+}
+
+function switchPage(page) {
+  document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.menu-item, .chrome-tab').forEach(el => {
+    el.classList.toggle('active', el.dataset.page === page);
+  });
+}
+
+function setTodoFilter(val, btn) {
+  homeTodoFilter = val;
+  document.querySelectorAll('#homeTodoTabs button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHome();
+}
+
+function recalcProjects() {
+  state.projects.forEach(p => {
+    const active = state.contracts.filter(c => c.projectId === p.id && c.status !== 'DRAFT');
+    p.contracted = active.reduce((s, c) => s + c.current, 0);
+    p.paid = active.reduce((s, c) => s + c.paid, 0);
+  });
+}
+
+function getScopedProjectId() {
+  const v = document.getElementById('projectFilter').value;
+  return v ? Number(v) : null;
+}
+
+function renderHome() {
+  const pid = getScopedProjectId();
+  const projects = pid ? state.projects.filter(p => p.id === pid) : state.projects;
+  const contracts = pid ? state.contracts.filter(c => c.projectId === pid) : state.contracts;
+  const payments = pid ? state.payments.filter(p => p.projectId === pid) : state.payments;
+
+  const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
+  const totalContracted = contracts.filter(c => c.status !== 'DRAFT').reduce((s, c) => s + c.current, 0);
+  const totalPaid = contracts.reduce((s, c) => s + c.paid, 0);
+  const totalFrozen = contracts.reduce((s, c) => s + c.frozen, 0);
+  const avail = Math.max(0, totalContracted - totalPaid - totalFrozen);
+
+  document.getElementById('kpiBudget').innerHTML = `${fmtWan(totalBudget)} <small>万</small>`;
+  document.getElementById('kpiContracted').innerHTML = `${fmtWan(totalContracted)} <small>万</small>`;
+  document.getElementById('kpiPaid').innerHTML = `${fmtWan(totalPaid)} <small>万</small>`;
+  document.getElementById('kpiFrozen').innerHTML = `${fmtWan(totalFrozen)} <small>万</small>`;
+  document.getElementById('kpiBanner').innerHTML = `✓ 可用余额 <strong>${fmtWan(avail)} 万元</strong> · 逐笔流水 ${state.ledgers.length} 笔对账一致`;
+
+  const pendingCount = state.payments.filter(p => p.status === 'PENDING' || p.status === 'APPROVED').length;
+  document.getElementById('pendingBadge').textContent = pendingCount;
+
+  const todoList = homeTodoFilter === 'ALL' ? payments : payments.filter(p => p.status === homeTodoFilter);
+  document.getElementById('homeTodoBody').innerHTML = todoList.length
+    ? todoList.map(p => `<tr>
+        <td><a href="javascript:void(0)" onclick="switchPage('contract-pay')" style="color:var(--primary);text-decoration:none;font-weight:500">${p.no} · ${p.title}</a></td>
+        <td class="num">${fmtYuan(p.amount)}</td>
+        <td class="center">${p.applicant}</td>
+        <td class="center">${statusBadge(p.status)}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="4" class="center" style="color:#9ca3af;padding:18px;">暂无数据</td></tr>`;
+
+  const maxVal = Math.max(1, ...contracts.map(c => c.current));
+  document.getElementById('homeBarChart').innerHTML = contracts.map(c => {
+    const hCur = Math.max(8, Math.round((c.current / maxVal) * 110));
+    const hPaid = Math.max(4, Math.round((c.paid / maxVal) * 110));
+    const hFroz = Math.max(4, Math.round((c.frozen / maxVal) * 110));
+    return `<div class="bar-group">
+      <div class="bars-pair">
+        <div class="bar-col" style="height:${hCur}px;background:#646cff"><span>${(c.current/10000).toFixed(0)}</span></div>
+        <div class="bar-col" style="height:${hPaid}px;background:#52c41a"><span>${(c.paid/10000).toFixed(0)}</span></div>
+        <div class="bar-col" style="height:${hFroz}px;background:#faad14"><span>${(c.frozen/10000).toFixed(0)}</span></div>
+      </div>
+      <span style="font-size:11.5px;color:#4b5563">${c.no}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('homeProjectProgress').innerHTML = projects.map(p => {
+    const pct = p.budget > 0 ? Math.min(100, Math.round((p.contracted / p.budget) * 100)) : 0;
+    return `<div class="project-item">
+      <div class="proj-top"><span>${p.code} · ${p.name}</span><span style="color:#6b7280;font-weight:500">${fmtWan(p.paid)} / ${fmtWan(p.budget)}万</span></div>
+      <div class="proj-bar-row">
+        <span class="status-pill">进行</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <span style="font-size:12px;font-weight:600;min-width:34px;text-align:right">${pct}%</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  const pendingOnly = state.payments.filter(p => p.status === 'PENDING').length;
+  document.getElementById('homeFunnel').innerHTML = [
+    { label: `资金流水 (${state.ledgers.length})`, w: '100%', bg: '#3b82f6' },
+    { label: `付款单据 (${state.payments.length})`, w: '78%', bg: '#646cff' },
+    { label: `合同总数 (${state.contracts.length})`, w: '58%', bg: '#f59e0b' },
+    { label: `待审预警 (${pendingOnly})`, w: '40%', bg: '#ef4444' }
+  ].map(x => `<div class="funnel-row"><div class="funnel-bar" style="width:${x.w};background:${x.bg}">${x.label}</div></div>`).join('');
+
+  const alerts = [];
+  state.payments.filter(p => p.status === 'PENDING').forEach(p => alerts.push(`04-10 ｜ ${p.no}（${p.contractNo}）冻结 ${fmtWan(p.amount)}万 待审批`));
+  state.contracts.filter(c => c.status === 'DRAFT').forEach(c => alerts.push(`04-01 ｜ ${c.no} 处于草稿状态，尚未签约生效`));
+  document.getElementById('homeAlerts').innerHTML = alerts.length ? alerts.map(a => `<div>• ${a}</div>`).join('') : '<div style="color:#9ca3af">暂无预警</div>';
+}
+
+function renderDrillTables() {
+  document.getElementById('t1Body').innerHTML = state.projects.map((p, i) => {
+    const frozen = state.contracts.filter(c => c.projectId === p.id).reduce((s, c) => s + c.frozen, 0);
+    const sel = selectedDrillProject === p.id;
+    return `<tr class="${sel ? 'selected-row' : ''}">
+      <td class="center">${i + 1}</td>
+      <td>${p.code}</td>
+      <td><strong>${p.name}</strong></td>
+      <td class="center">${p.manager}</td>
+      <td class="num">${fmtWan(p.budget)}</td>
+      <td class="num">${fmtWan(p.contracted)}</td>
+      <td class="num">${fmtWan(p.paid)}</td>
+      <td class="num">${fmtWan(frozen)}</td>
+      <td class="center"><button class="btn btn-sm ${sel ? 'btn-primary' : ''}" onclick="selectedDrillProject=${p.id};const fc=state.contracts.find(x=>x.projectId===${p.id});selectedDrillContract=fc?fc.id:null;renderDrillTables()">${sel ? '已选 · 合同' : '合同明细'}</button></td>
+    </tr>`;
+  }).join('');
+
+  const pName = selectedDrillProject ? state.projects.find(p => p.id === selectedDrillProject)?.name : '全部项目';
+  document.getElementById('t2Title').textContent = `表 2：项目合同信息表（当前联动：${pName}）`;
+  const cons = selectedDrillProject ? state.contracts.filter(c => c.projectId === selectedDrillProject) : state.contracts;
+  document.getElementById('t2Body').innerHTML = cons.map(c => {
+    const sel = selectedDrillContract === c.id;
+    return `<tr class="${sel ? 'selected-row' : ''}">
+      <td><strong>${c.no}</strong></td>
+      <td>${c.name}</td>
+      <td>${state.counterparties[c.partyId]}</td>
+      <td class="num">${fmtYuan(c.current)}</td>
+      <td class="num">${fmtYuan(c.paid)}</td>
+      <td class="num">${fmtYuan(c.frozen)}</td>
+      <td class="center">${c.maxRatio}%</td>
+      <td class="center">${statusBadge(c.status)}</td>
+      <td class="center"><button class="btn btn-sm ${sel ? 'btn-primary' : ''}" onclick="selectedDrillContract=${c.id};renderDrillTables()">${sel ? '已选 · 支付' : '支付明细'}</button></td>
+    </tr>`;
+  }).join('');
+
+  const cNo = selectedDrillContract ? state.contracts.find(c => c.id === selectedDrillContract)?.no : '全部合同';
+  document.getElementById('t3Title').textContent = `表 3：支付明细表（当前联动：${cNo}）`;
+  const pays = selectedDrillContract ? state.payments.filter(p => p.contractId === selectedDrillContract) : state.payments;
+  document.getElementById('t3Body').innerHTML = pays.length
+    ? pays.map(p => `<tr>
+        <td><strong>${p.no}</strong></td>
+        <td>${p.title}</td>
+        <td class="center">${p.stage}</td>
+        <td class="num">${fmtYuan(p.amount)}</td>
+        <td>${p.invoice || '-'}</td>
+        <td>${p.voucher || '-'}</td>
+        <td class="center">${statusBadge(p.status)}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="7" class="center" style="color:#9ca3af;padding:16px">该合同暂无付款记录</td></tr>`;
+}
+
+function renderPayTable() {
+  const kwCon = document.getElementById('payFilterCon').value.trim().toLowerCase();
+  const kwInv = document.getElementById('payFilterInv').value.trim().toLowerCase();
+  const st = document.getElementById('payFilterStatus').value;
+  const pid = getScopedProjectId();
+  const list = state.payments.filter(p => {
+    if (pid && p.projectId !== pid) return false;
+    if (kwCon && !p.contractNo.toLowerCase().includes(kwCon)) return false;
+    if (kwInv && !(p.invoice || '').toLowerCase().includes(kwInv)) return false;
+    if (st && p.status !== st) return false;
+    return true;
+  });
+  document.getElementById('payTableBody').innerHTML = list.map(p => {
+    let ops = '<span style="color:#9ca3af">已办结</span>';
+    if (p.status === 'PENDING') {
+      ops = `<button class="btn btn-sm btn-primary" onclick="approvePay(${p.id})">审批通过</button>
+             <button class="btn btn-sm btn-danger" onclick="rejectPay(${p.id})">驳回解冻</button>`;
+    } else if (p.status === 'APPROVED') {
+      ops = `<button class="btn btn-sm btn-success" onclick="settlePay(${p.id})">财务确认拨付</button>`;
+    }
+    return `<tr>
+      <td><strong>${p.no}</strong></td>
+      <td>${p.contractNo}</td>
+      <td>${p.title}</td>
+      <td>${p.party}</td>
+      <td class="num">${fmtYuan(p.amount)}</td>
+      <td>${p.invoice || '-'}</td>
+      <td>${p.voucher || '-'}</td>
+      <td class="center">${statusBadge(p.status)}</td>
+      <td class="center">${ops}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderContractTable() {
+  const pid = getScopedProjectId();
+  const list = pid ? state.contracts.filter(c => c.projectId === pid) : state.contracts;
+  document.getElementById('contractTableBody').innerHTML = list.map(c => {
+    const pName = state.projects.find(p => p.id === c.projectId)?.name || '-';
+    return `<tr>
+      <td><strong>${c.no}</strong></td>
+      <td>${c.name}</td>
+      <td>${pName}</td>
+      <td>${state.counterparties[c.partyId]}</td>
+      <td class="num">${fmtYuan(c.original)}</td>
+      <td class="num">${fmtYuan(c.change)}</td>
+      <td class="num"><strong>${fmtYuan(c.current)}</strong></td>
+      <td class="num">${fmtYuan(c.paid)} / ${fmtYuan(c.frozen)}</td>
+      <td class="center">${c.maxRatio}%</td>
+      <td class="center">${statusBadge(c.status)}</td>
+      <td class="center">${c.status === 'DRAFT' ? `<button class="btn btn-sm btn-primary" onclick="activateContract(${c.id})">签约生效</button>` : '<span style="color:#9ca3af">履约中</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderChangeTable() {
+  document.getElementById('changeTableBody').innerHTML = state.changes.map(ch => `<tr>
+    <td><strong>${ch.no}</strong></td>
+    <td>${ch.contractNo}</td>
+    <td>${ch.contractName}</td>
+    <td class="center">${ch.type === 'DEDUCT' ? '核减变更' : '现场签证'}</td>
+    <td class="num">${fmtYuan(ch.before)}</td>
+    <td class="num" style="color:${ch.delta >= 0 ? '#16a34a' : '#dc2626'};font-weight:600">${ch.delta >= 0 ? '+' : ''}${fmtYuan(ch.delta)}</td>
+    <td class="num">${fmtYuan(ch.after)}</td>
+    <td>${ch.reason}</td>
+    <td class="center"><span class="tag tag-success">已生效</span></td>
+  </tr>`).join('');
+}
+
+function renderLedgerTable() {
+  document.getElementById('ledgerCountTag').textContent = `共 ${state.ledgers.length} 笔`;
+  document.getElementById('ledgerTableBody').innerHTML = [...state.ledgers].reverse().map(l => `<tr>
+    <td><strong>${l.no}</strong></td>
+    <td>${l.conNo}</td>
+    <td>${l.bizNo}</td>
+    <td class="center"><span class="tag tag-info">${l.type}</span></td>
+    <td class="num">${fmtYuan(l.delta)}</td>
+    <td class="num">${fmtYuan(l.bf)} → ${fmtYuan(l.af)}</td>
+    <td class="num">${fmtYuan(l.bp)} → ${fmtYuan(l.ap)}</td>
+    <td class="num">${fmtYuan(l.ba)} → ${fmtYuan(l.aa)}</td>
+    <td>${l.op}</td>
+    <td>${l.remark}</td>
+  </tr>`).join('');
+}
+
+function nextLedgerNo() { return 'LS-2026-' + String(state.ledgers.length + 1).padStart(3, '0'); }
+
+function activateContract(id) {
+  const c = state.contracts.find(x => x.id === id);
+  c.status = 'ACTIVE';
+  recalcProjects();
+  state.ledgers.push({ no: nextLedgerNo(), conNo: c.no, bizNo: c.no, type: 'CONTRACT_SIGN', delta: c.current, bf: 0, af: 0, bp: 0, ap: 0, ba: 0, aa: c.current, op: document.getElementById('roleSelect').value, remark: '草稿签约生效' });
+  showToast(`合同 ${c.no} 已签约生效，项目已签总额已同步`);
+  renderAll();
+}
+
+function approvePay(id) {
+  const p = state.payments.find(x => x.id === id);
+  const c = state.contracts.find(x => x.id === p.contractId);
+  p.status = 'APPROVED';
+  const avail = c.current - c.paid - c.frozen;
+  state.ledgers.push({ no: nextLedgerNo(), conNo: c.no, bizNo: p.no, type: 'PAY_APPROVE', delta: 0, bf: c.frozen, af: c.frozen, bp: c.paid, ap: c.paid, ba: avail, aa: avail, op: document.getElementById('roleSelect').value, remark: '审批通过，继续冻结' });
+  showToast(`${p.no} 审批通过，请点击「财务确认拨付」完成实付`);
+  renderAll();
+}
+
+function rejectPay(id) {
+  const p = state.payments.find(x => x.id === id);
+  const c = state.contracts.find(x => x.id === p.contractId);
+  const bf = c.frozen, ba = c.current - c.paid - c.frozen;
+  c.frozen -= p.amount;
+  p.status = 'REJECTED';
+  state.ledgers.push({ no: nextLedgerNo(), conNo: c.no, bizNo: p.no, type: 'PAY_UNFREEZE', delta: p.amount, bf, af: c.frozen, bp: c.paid, ap: c.paid, ba, aa: c.current - c.paid - c.frozen, op: document.getElementById('roleSelect').value, remark: '审批驳回释放冻结额度' });
+  showToast(`${p.no} 已驳回并释放冻结额度 ¥${fmtYuan(p.amount)}`, '#d97706');
+  renderAll();
+}
+
+function settlePay(id) {
+  const p = state.payments.find(x => x.id === id);
+  const c = state.contracts.find(x => x.id === p.contractId);
+  const bf = c.frozen, bp = c.paid, avail = c.current - c.paid - c.frozen;
+  c.frozen -= p.amount;
+  c.paid += p.amount;
+  recalcProjects();
+  p.status = 'PAID';
+  p.voucher = 'PZ-202604-00' + (state.payments.filter(x => x.status === 'PAID').length);
+  state.ledgers.push({ no: nextLedgerNo(), conNo: c.no, bizNo: p.no, type: 'PAY_SETTLE', delta: p.amount, bf, af: c.frozen, bp, ap: c.paid, ba: avail, aa: avail, op: document.getElementById('roleSelect').value, remark: `财务拨付完成 ${p.voucher}` });
+  showToast(`${p.no} 已完成实付（凭证 ${p.voucher}），冻结转实付`);
+  renderAll();
+}
+
+function openPayModal() {
+  const sel = document.getElementById('payFormContract');
+  sel.innerHTML = state.contracts.filter(c => c.status === 'ACTIVE').map(c => `<option value="${c.id}">${c.no} · ${c.name}</option>`).join('');
+  updatePayHint();
+  document.getElementById('payModal').classList.add('show');
+}
+function updatePayHint() {
+  const id = Number(document.getElementById('payFormContract').value);
+  const c = state.contracts.find(x => x.id === id);
+  if (!c) return;
+  const cap = (c.current * c.maxRatio) / 100;
+  const allow = Math.max(0, cap - c.paid - c.frozen);
+  document.getElementById('payFormHint').innerHTML = `合同现价 ¥${fmtYuan(c.current)} ｜ 支付上限(${c.maxRatio}%) ¥${fmtYuan(cap)} ｜ 已付 ¥${fmtYuan(c.paid)} ｜ 冻结 ¥${fmtYuan(c.frozen)} ｜ <strong style="color:var(--primary)">本次红线内最大可申请 ¥${fmtYuan(allow)}</strong>`;
+}
+function submitPayment() {
+  const id = Number(document.getElementById('payFormContract').value);
+  const amount = Number(document.getElementById('payFormAmount').value);
+  const invoice = document.getElementById('payFormInvoice').value.trim();
+  const title = document.getElementById('payFormTitle').value.trim() || '工程进度款';
+  const c = state.contracts.find(x => x.id === id);
+  if (invoice && state.payments.some(p => p.invoice === invoice && p.status !== 'REJECTED')) {
+    showToast(`发票去重拦截：发票号 ${invoice} 已被占用！`, '#dc2626');
+    return;
+  }
+  const cap = (c.current * c.maxRatio) / 100;
+  if (c.paid + c.frozen + amount > cap) {
+    showToast(`资金红线拦截：已付+冻结+本次申请超过上限 ¥${fmtYuan(cap)}（${c.maxRatio}%）！`, '#dc2626');
+    return;
+  }
+  const bf = c.frozen, ba = c.current - c.paid - c.frozen;
+  c.frozen += amount;
+  const no = 'FK-2026-' + String(state.payments.length + 1).padStart(3, '0');
+  state.payments.unshift({ id: state.payments.length + 1, no, contractId: c.id, contractNo: c.no, projectId: c.projectId, party: state.counterparties[c.partyId], stage: '进度款', amount, invoice, voucher: '', title, applicant: document.getElementById('roleSelect').value, status: 'PENDING' });
+  state.ledgers.push({ no: nextLedgerNo(), conNo: c.no, bizNo: no, type: 'PAY_FREEZE', delta: amount, bf, af: c.frozen, bp: c.paid, ap: c.paid, ba, aa: c.current - c.paid - c.frozen, op: document.getElementById('roleSelect').value, remark: `${title}（冻结）` });
+  closeModal('payModal');
+  showToast(`付款申请 ${no} 已提交，冻结额度 ¥${fmtYuan(amount)}`);
+  renderAll();
+}
+
+function openChangeModal() {
+  document.getElementById('changeFormContract').innerHTML = state.contracts.filter(c => c.status === 'ACTIVE').map(c => `<option value="${c.id}">${c.no} · ${c.name}</option>`).join('');
+  document.getElementById('changeModal').classList.add('show');
+}
+function submitChange() {
+  const id = Number(document.getElementById('changeFormContract').value);
+  const type = document.getElementById('changeFormType').value;
+  const raw = Number(document.getElementById('changeFormAmount').value);
+  const reason = document.getElementById('changeFormReason').value.trim();
+  const c = state.contracts.find(x => x.id === id);
+  const delta = type === 'DEDUCT' ? -Math.abs(raw) : Math.abs(raw);
+  const after = c.current + delta;
+  if (after < c.paid + c.frozen) {
+    showToast(`防下穿拦截：变更后 ¥${fmtYuan(after)} 低于已付+冻结 ¥${fmtYuan(c.paid + c.frozen)}！`, '#dc2626');
+    return;
+  }
+  const before = c.current, ba = c.current - c.paid - c.frozen;
+  c.change += delta;
+  c.current = after;
+  recalcProjects();
+  const no = 'BG-2026-' + String(state.changes.length + 1).padStart(3, '0');
+  state.changes.unshift({ id: state.changes.length + 1, no, contractId: c.id, contractNo: c.no, contractName: c.name, type, before, delta, after, reason, status: 'APPROVED' });
+  state.ledgers.push({ no: nextLedgerNo(), conNo: c.no, bizNo: no, type: 'CHANGE_APPROVE', delta, bf: c.frozen, af: c.frozen, bp: c.paid, ap: c.paid, ba, aa: c.current - c.paid - c.frozen, op: document.getElementById('roleSelect').value, remark: `${no}：${reason}` });
+  closeModal('changeModal');
+  showToast(`变更单 ${no} 已生效，合同现价更新为 ¥${fmtYuan(after)}`);
+  renderAll();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function renderAll() {
+  renderHome();
+  renderDrillTables();
+  renderPayTable();
+  renderContractTable();
+  renderChangeTable();
+  renderLedgerTable();
+}
+renderAll();
+</script>
+</body>
+</html>
